@@ -1,0 +1,119 @@
+{% load i18n%}
+<div id="top-navbar" class="py-1">
+  <div class="container">
+    <div class="nav-wrapper">
+      <div class="toggle-btn" onclick="toggleSidebar()">
+        <i class="fas fa-bars"></i>
+      </div>
+
+      <form class="form-header" action="{% url 'query' %}" method="GET">
+        <input
+          id="primary-search"
+          class="form-control rounded-end-0"
+          type="text"
+          name="q"
+          value="{{ request.GET.q }}"
+          placeholder="{% trans 'Search All... #course, #program, #Quiz, #News, #Events' %}"
+          required
+        />
+        <button class="btn btn-dark rounded-start-0" type="submit">
+          <i class="fas fa-search"></i>
+        </button>
+      </form>
+
+      <!-- Language Switcher -->
+      <div class="dropdown me-3">
+        <button
+          class="btn btn-outline-secondary dropdown-toggle"
+          type="button"
+          id="languageDropdown"
+          data-bs-toggle="dropdown"
+          aria-expanded="false"
+        >
+          <i class="fas fa-globe me-1"></i>
+          {% get_current_language as LANGUAGE_CODE %} {% if LANGUAGE_CODE ==
+          'ru' %} Русский {% elif LANGUAGE_CODE == 'en' %} English {% elif
+          LANGUAGE_CODE == 'es' %} Español {% elif LANGUAGE_CODE == 'fr' %}
+          Français {% else %} English {% endif %}
+        </button>
+        <ul class="dropdown-menu" aria-labelledby="languageDropdown">
+          {% get_available_languages as LANGUAGES %} {% get_language_info_list
+          for LANGUAGES as languages %} {% for language in languages %}
+          <li>
+            <form
+              action="{% url 'set_language' %}"
+              method="post"
+              style="margin: 0"
+            >
+              {% csrf_token %}
+              <input name="next" type="hidden" value="{{ redirect_to }}" />
+              <input
+                name="language"
+                type="hidden"
+                value="{{ language.code }}"
+              />
+              <button
+                type="submit"
+                class="dropdown-item {% if language.code == LANGUAGE_CODE %}active{% endif %}"
+              >
+                {% if language.code == 'ru' %} 🇷🇺 Русский {% elif language.code
+                == 'en' %} 🇺🇸 English {% elif language.code == 'es' %} 🇪🇸
+                Español {% elif language.code == 'fr' %} 🇫🇷 Français {% else %}
+                {{ language.name_local }} {% endif %}
+              </button>
+            </form>
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+
+      <div class="dropdown">
+        <div
+          class="avatar border border-2"
+          type="button"
+          data-bs-toggle="dropdown"
+          aria-expanded="false"
+        >
+          <img src="{{ request.user.picture.url }}" />
+        </div>
+        <div class="dropdown-menu" style="min-width: 14rem !important">
+          <div class="d-flex flex-column align-items-center">
+            <div class="avatar avatar-md border">
+              <img src="{{ request.user.picture.url }}" />
+            </div>
+
+            <p class="small text-muted text-center mb-0">
+              {% trans 'Last login:' %} {{ request.user.last_login|date }}
+            </p>
+          </div>
+          <hr />
+
+          {% if request.user.is_lecturer or request.user.is_student %}
+          <a class="dropdown-item" href="{% url 'user_course_list' %}"
+            ><i class="fas fa-book me-2"></i>{% trans 'My Courses' %}</a
+          >
+          {% endif %} {% if request.user.is_superuser %}
+          <a class="dropdown-item" href="{% url 'admin_panel' %}"
+            ><i class="fas fa-user-tie me-2"></i>{% trans 'Admin Panel' %}</a
+          >
+          {% endif %}
+
+          <a class="dropdown-item" href="{% url 'profile' %}"
+            ><i class="fas fa-user me-2"></i>{% trans 'Profile' %}</a
+          >
+          <a class="dropdown-item" href="{% url 'edit_profile' %}"
+            ><i class="fas fa-cog me-2"></i>{% trans 'Setting' %}</a
+          >
+          <hr />
+          <div
+            style="display: flex; justify-content: center; align-items: center"
+          >
+            <a class="btn btn-secondary" href="{% url 'logout' %}">
+              <i class="fas fa-sign-out-alt"></i> {% trans 'Signout' %}
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
